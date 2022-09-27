@@ -68,6 +68,24 @@ public class User implements Loggable {
 
 We see that the class is defined with two decorators on top of it `@Entity` and `@Table(name = "T_USER")`. The latter controls the name of the table when we are doing SQL queries. The class itself implements the `Loggable` interface. It has one private field per column of the table, each tagged with an `@COLUMN` decorator that specifies how that field translates to a column of a SQL table. One of them is also tagged with the `@ID` decorator, indicating which column is the primary key of the table. Afterwards, each of these fields has a getter and setter method. Also, for compatability with debugging utilities and other communication protocols, there is a `toString` method and `toMessage` method.
 
+There is also SQL code in the codebase that sets up the database structure itself. There are a number of files of the form `dbupdate-XXX-0.sql` which define each table's schema, define connections between tables, insert pre-loaded values, etc. Below is a subset of some of the SQL code in several of these files which pertains to the User table:
+
+```sql
+create memory table T_USER ( USE_ID_C varchar(36) not null, USE_IDLOCALE_C varchar(10) not null, USE_IDROLE_C varchar(36) not null, USE_USERNAME_C varchar(50) not null, USE_PASSWORD_C varchar(60) not null, USE_EMAIL_C varchar(100) not null, USE_THEME_C varchar(100) not null, USE_FIRSTCONNECTION_B bit not null, USE_CREATEDATE_D datetime not null, USE_DELETEDATE_D datetime, USE_PRIVATEKEY_C varchar(100) default '' not null, primary key (USE_ID_C) );
+
+alter table T_AUTHENTICATION_TOKEN add constraint FK_AUT_IDUSER_C foreign key (AUT_IDUSER_C) references T_USER (USE_ID_C) on delete restrict on update restrict;
+alter table T_DOCUMENT add constraint FK_DOC_IDUSER_C foreign key (DOC_IDUSER_C) references T_USER (USE_ID_C) on delete restrict on update restrict;
+alter table T_FILE add constraint FK_FIL_IDUSER_C foreign key (FIL_IDUSER_C) references T_USER (USE_ID_C) on delete restrict on update restrict;
+alter table T_USER add constraint FK_USE_IDLOCALE_C foreign key (USE_IDLOCALE_C) references T_LOCALE (LOC_ID_C) on delete restrict on update restrict;
+alter table T_USER add constraint FK_USE_IDROLE_C foreign key (USE_IDROLE_C) references T_ROLE (ROL_ID_C) on delete restrict on update restrict;
+alter table T_TAG add constraint FK_TAG_IDUSER_C foreign key (TAG_IDUSER_C) references T_USER (USE_ID_C) on delete restrict on update restrict;
+
+insert into T_USER(USE_ID_C, USE_IDLOCALE_C, USE_IDROLE_C, USE_USERNAME_C, USE_PASSWORD_C, USE_EMAIL_C, USE_THEME_C, USE_FIRSTCONNECTION_B, USE_CREATEDATE_D, USE_PRIVATEKEY_C) values('admin', 'en', 'admin', 'admin', '$2y$10$xg0EEKVUehutDI1m6qQhVeFz7SMQMl1jQzjf2KkVsR2c7aV2vyyjK', 'admin@localhost', 'default.less', true, NOW(), 'AdminPk');
+insert into T_USER(USE_ID_C, USE_IDROLE_C, USE_USERNAME_C, USE_PASSWORD_C, USE_EMAIL_C, USE_CREATEDATE_D, USE_PRIVATEKEY_C) values('guest', 'user', 'guest', '', 'guest@localhost', NOW(), 'GuestPk');
+```
+
+The first block creates the table by specifying the column names/types, default values, and which one is the primary key. The second block adds connections between certain columns of various tables. The third block adds two hardcoded entries to the USER table.
+
 ## DAO example
 
 To query/update this table, we use a Data-Access-Object (DAO) class in `UserDao.java`. This class contains all of the methods that interface with the table itself. Any APIs that insert, update, retrieve, or delete rows from the table must invoke methods from this class to do so. The `UserDao` class has the following methods:
@@ -221,6 +239,21 @@ public class Book implements Loggable {
     public String toMessage() {
         return title;
     }
+```
+
+Then we can add some logic to dbupdate-000-0.sql to register the new table, and even add a hardcoded entry:
+
+```sql
+create memory table T_BOOK (
+    BOOK_TITLE varchar(100) not null,
+    BOOK_AUTHOR_NAME varchar(100) not null,
+    BOOK_PAGE_COUNT integer,
+    BOOK_ISBN integer,
+    primary key (BOOK_TITLE)
+);
+
+insert into T_BOOK(BOOK_TITLE, BOOK_AUTHOR_NAME, BOOK_PAGE_COUNT, BOOK_ISBN)
+values ("To Kill a Mockingbird", "Harper Lee", 281, 9780060194994);
 ```
 
 ## Creating the new DAO
