@@ -241,7 +241,7 @@ public class Book implements Loggable {
     }
 ```
 
-Then we can add some logic to dbupdate-000-0.sql to register the new table, and even add a hardcoded entry:
+Then we can add some logic to a NEW dbupdate-XXX-0.sql file (if the current last one is dbupdate-041-0.sql, we would add dbupdate-042-0.sql) to register the new table, and even add a hardcoded entry:
 
 ```sql
 create memory table T_BOOK (
@@ -255,6 +255,8 @@ create memory table T_BOOK (
 insert into T_BOOK(BOOK_TITLE, BOOK_AUTHOR_NAME, BOOK_PAGE_COUNT, BOOK_ISBN)
 values ("To Kill a Mockingbird", "Harper Lee", 281, 9780060194994);
 ```
+
+We would also have to update the three `config.properties` files. Each of these files includes a statement like `db.version=27`. Whenever we add a new SQL file, we'll have to increment the version number. The changes will also likely not take effect until you run `mvn jetty:run`.
 
 ## Creating the new DAO
 
