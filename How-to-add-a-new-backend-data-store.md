@@ -256,6 +256,8 @@ insert into T_BOOK(BOOK_TITLE, BOOK_AUTHOR_NAME, BOOK_PAGE_COUNT, BOOK_ISBN)
 values ("To Kill a Mockingbird", "Harper Lee", 281, 9780060194994);
 ```
 
+> NOTE: the SQL syntax required by the APIs used may be **insanely** picky, and require each command to be on a single line.
+
 We would also have to update the three `config.properties` files. Each of these files includes a statement like `db.version=27`. Whenever we add a new SQL file, we'll have to increment the version number. The changes will also likely not take effect until you run `mvn jetty:run`.
 
 ## Creating the new DAO
