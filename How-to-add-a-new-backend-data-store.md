@@ -258,7 +258,7 @@ values ("To Kill a Mockingbird", "Harper Lee", 281, 9780060194994);
 
 > NOTE: the SQL syntax required by the APIs used may be **insanely** picky, and require each command to be on a single line.
 
-We would also have to update the three `config.properties` files. Each of these files includes a statement like `db.version=27`. Whenever we add a new SQL file, we'll have to increment the version number. The changes will also likely not take effect until you run `mvn jetty:run`.
+We would also have to update the three `config.properties` files. Each of these files includes a statement like `db.version=27`. Whenever we add a new SQL file, we'll have to increment the version number.
 
 ## Creating the new DAO
 
@@ -285,8 +285,8 @@ public class BookDao {
    public Book getBookWithTitle(String title){
       EntityManager em = ThreadLocalContext.get().getEntityManager();
         try {
-            Query q = em.createQuery("select b from Book b where b.title = :title");
-            q.setParameter("title", title);
+            Query q = em.createQuery("select b from Book b where b.title = :t");
+            q.setParameter("t", title);
             return (User) q.getSingleResult();
         } catch (NoResultException e) {
             return null;
@@ -294,3 +294,5 @@ public class BookDao {
    }
 }
 ```
+
+Both methods use the call `ThreadLocalContext.get().getEntityManager()` to obtain the object `em` that can be used to interface with the database. The `create` method initializes a new Book object, sets its fields, then places it in the database via an `em.persist` call. The `getBookWithTitle` method creates a query with a parameter `:t` that is set to the value of the title we are searching for. The `q.getSingleResult()` method makes the query and returns the first row that is found. If no row is found, the `try ... catch` ensures that null will be returned.
